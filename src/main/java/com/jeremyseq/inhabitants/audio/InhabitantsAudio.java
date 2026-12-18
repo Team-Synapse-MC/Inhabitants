@@ -14,8 +14,10 @@ public class InhabitantsAudio {
 
         public static int lowpassFilterId = -1;
         public static boolean efxSupported = false;
+        private static float lastFilterValue = Float.NaN;
         
         public static void init() {
+            lastFilterValue = Float.NaN;
             long context = ALC10.alcGetCurrentContext();
             if (context == 0L) {
                 Inhabitants.LOGGER.warn("Inhabitants: No OpenAL context available");
@@ -43,6 +45,11 @@ public class InhabitantsAudio {
 
         public static void updateFilter(float value) {
             if (efxSupported && lowpassFilterId != -1) {
+                if (Float.compare(value, lastFilterValue) == 0) {
+                    return;
+                }
+                lastFilterValue = value;
+
                 float gain = Mth.lerp(value, 1.0F, 0.3F);
                 float gainHF = Mth.lerp(value, 1.0F, 0.01F);
 
@@ -52,6 +59,7 @@ public class InhabitantsAudio {
         }
 
         public static void cleanup() {
+            lastFilterValue = Float.NaN;
             if (efxSupported && lowpassFilterId != -1) {
                 EXTEfx.alDeleteFilters(lowpassFilterId);
                 lowpassFilterId = -1;
