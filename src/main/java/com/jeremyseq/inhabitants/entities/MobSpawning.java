@@ -3,7 +3,7 @@ package com.jeremyseq.inhabitants.entities;
 import com.jeremyseq.inhabitants.Inhabitants;
 
 import net.minecraft.world.entity.SpawnPlacements;
-import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.LevelAccessor;
@@ -31,9 +31,8 @@ public class MobSpawning {
             ModEntities.IMPALER.get(),
             SpawnPlacements.Type.ON_GROUND,
             Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                (type, level, reason, pos, random) -> pos.getY() < 45 
-                    && level.getBrightness(LightLayer.BLOCK, pos) < 8
-                    && (isFlat(level) ? level.getMaxLocalRawBrightness(pos) < 8 : true)
+                (type, level, reason, pos, random) -> pos.getY() < 45
+                    && Monster.isDarkEnoughToSpawn(level, pos, random)
                     && spawnChance(level, random, "impaler")
                     && !level.getBiome(pos).is(Biomes.DEEP_DARK)
                     && !level.getBiome(pos).is(Biomes.MUSHROOM_FIELDS),
@@ -47,7 +46,7 @@ public class MobSpawning {
             return true;
         }
         return level.getChunkSource() instanceof ServerChunkCache scc &&
-            scc.getGenerator() instanceof FlatLevelSource;
+                scc.getGenerator() instanceof FlatLevelSource;
     }
 
     // can be used in the future for new mobs :P
